@@ -6,7 +6,7 @@
 
 在线演示（静态快照，只读，由 GitHub Actions 定时用公开行情刷新）发布后地址为：
 
-`https://soctorja.github.io/quant-trading/`
+`https://soctorja.github.io/Quantum/`
 
 （仓库创建并启用 GitHub Pages 之后才会生效。）
 
@@ -21,8 +21,8 @@
 - 不需要交易所 API 密钥即可做分析和纸上模拟
 
 ```bash
-git clone https://github.com/SoctorJa/quant-trading.git
-cd quant-trading
+git clone https://github.com/SoctorJa/Quantum.git
+cd Quantum
 python3 -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt

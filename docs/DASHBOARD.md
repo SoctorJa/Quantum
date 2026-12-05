@@ -21,7 +21,7 @@ venv/bin/python -m dashboard.app
 
 仓库推送后请打开 GitHub：**Settings → Pages → Build and deployment → Source: GitHub Actions**。工作流是 `.github/workflows/pages.yml`，在推送到 `main` 时、以及每 30 分钟（公开行情）运行一次 `scripts/export_static.py --fetch`，再发布 `site/`。也可在 Actions 里手动 Run workflow。
 
-站点地址（用户名按小写）：`https://soctorja.github.io/quant-trading/`
+站点地址（用户名按小写）：`https://soctorja.github.io/Quantum/`
 
 ## 关于行情源
 
