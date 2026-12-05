@@ -1,0 +1,65 @@
+# Execution + paper-simulation settings. Every value is editable.
+# Modes: manual (signals only) | semi_auto (confirm each order) | auto (autotrader executes)
+mode: manual
+# Brokers: paper (default, local simulated fills) | ccxt (exchange testnet/sandbox; live only with explicit opt-in) | alpaca_paper (stub)
+broker: paper
+
+state_db: state/paper.sqlite
+signals_path: output/signals.json
+decision_log: logs/decisions.jsonl
+kill_switch_file: KILL_SWITCH        # if this file exists in the project root, no orders are sent
+initial_cash: 100000
+order_type: market                   # market -> taker fee + spread + impact; limit -> maker fee at limit price
+trade_synthetic: false               # never paper-trade SYN-* data unless you set this to true
+
+# Assets analysed by the daily pipeline. Crypto with `exchange` is fetched live via CCXT public data.
+universe:
+  - {asset: BINANCE-BTC-USDT, kind: crypto, exchange: binance, symbol: BTC/USDT, venue: binance, base_tf: 1h, signal_tf: 4h, instrument: spot, fallback: SYN-BTC-USDT}
+  - {asset: BINANCE-ETH-USDT, kind: crypto, exchange: binance, symbol: ETH/USDT, venue: binance, base_tf: 1h, signal_tf: 4h, instrument: spot, fallback: SYN-ETH-USDT}
+  - {asset: OKX-SOL-USDT,     kind: crypto, exchange: okx,     symbol: SOL/USDT, venue: okx,     base_tf: 1h, signal_tf: 4h, instrument: spot, fallback: SYN-SOL-USDT}
+  - {asset: SYN-SPY,  kind: stock, venue: us_stock, signal_tf: 1d}
+  - {asset: SYN-AAPL, kind: stock, venue: us_stock, signal_tf: 1d}
+  - {asset: SYN-TSLA, kind: stock, venue: us_stock, signal_tf: 1d}
+  # Perpetual example (funding applied every 8h while held):
+  # - {asset: BINANCE-BTC-USDT, kind: crypto, exchange: binance, symbol: BTC/USDT, perp_symbol: "BTC/USDT:USDT", venue: binance, base_tf: 1h, signal_tf: 4h, instrument: perp}
+
+risk:
+  sizing: atr                 # atr | fixed_fraction
+  fixed_fraction: 0.10        # fixed_fraction: notional = 10% of net equity
+  risk_per_trade: 0.01        # atr: lose ~1% of net equity if the stop is hit
+  atr_stop_mult: 2.0          # stop = entry - 2 x ATR
+  stop_loss_pct: 0.05         # fallback stop when ATR is unavailable
+  take_profit_atr_mult: 3.0   # null disables take-profit
+  max_position_pct: 0.25      # max notional per asset as % of net equity
+  max_daily_loss_pct: 0.03    # net equity down 3% vs start of day -> no new entries today
+  max_drawdown_pct: 0.15      # net equity 15% below peak -> circuit breaker until manual reset
+  max_orders_per_day: 10
+  min_score_to_enter: 15      # composite score threshold (BUY label)
+  # Edge filter: expected edge (bps) = |score|/100 * ATR% * sqrt(expected_hold_bars) * edge_atr_fraction
+  # Rejects entries where expected edge < min_edge_to_cost x estimated round-trip cost.
+  expected_hold_bars: 6
+  edge_atr_fraction: 1.0
+  min_edge_to_cost: 1.5
+
+simulation:
+  use_live_order_book: true   # walk the live CCXT order book for real crypto assets
+  book_depth: 50
+  max_participation: 0.10     # fill at most 10% of average bar volume (signal timeframe)
+  remainder: cancel           # entries: cancel | carry (exits always carry)
+  impact_coefficient: 0.5     # square-root model: impact = Y * sigma_daily * sqrt(qty / ADV)
+  min_half_spread_bps: {crypto: 0.5, stock: 1.0}
+  spread_atr_fraction: 0.02   # modelled half-spread = max(min, 2% of ATR%)
+  funding:
+    enabled: true
+    fetch_live: true
+    default_rate_8h: 0.0001   # 0.01% per 8h if live rate unavailable
+
+ccxt:
+  exchange: binance
+  sandbox: true               # testnet/sandbox via set_sandbox_mode(True)
+  live_trading: false         # real money requires live_trading: true AND live_confirm below AND env CONFIRM_LIVE_TRADING=yes
+  live_confirm: ""            # must be exactly: I_UNDERSTAND_THIS_USES_REAL_MONEY
+
+notifications:
+  telegram: true              # needs TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in .env; no-op if unset
+  webhook: true               # needs NOTIFY_WEBHOOK_URL in .env; no-op if unset

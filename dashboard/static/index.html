@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人量化分析与交易系统</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">📈 个人量化系统 <span class="muted">分析 · 回测 · 模拟交易</span></div>
+  <nav>
+    <button class="tab active" data-tab="chart">图表分析</button>
+    <button class="tab" data-tab="corr">相关性</button>
+    <button class="tab" data-tab="bt">回测</button>
+    <button class="tab" data-tab="exec">交易执行</button>
+    <button class="tab" data-tab="report">每日报告</button>
+  </nav>
+</header>
+<div class="disclaimer">仅供分析与模拟，不构成投资建议。带「合成」标记的资产是随机生成的演示数据，不是真实行情。</div>
+
+<main>
+<!-- ===================== 图表分析 ===================== -->
+<section id="tab-chart" class="page active">
+  <div class="toolbar">
+    <label>资产 <select id="asset"></select></label>
+    <label>周期 <span id="tfs" class="seg"></span></label>
+    <span id="assetBadge" class="badge"></span>
+    <span class="sep"></span>
+    <label><input type="checkbox" class="ov" value="ma" checked> 均线</label>
+    <label><input type="checkbox" class="ov" value="bb" checked> 布林带</label>
+    <label><input type="checkbox" class="ov" value="vwap"> VWAP</label>
+    <label><input type="checkbox" class="ov" value="fib" checked> 斐波那契</label>
+    <label><input type="checkbox" class="ov" value="sr" checked> 支撑/阻力</label>
+    <label><input type="checkbox" class="ov" value="mk" checked> 买卖点</label>
+    <button id="refreshCrypto" class="small" title="通过 CCXT 公共接口重新抓取">刷新加密数据</button>
+  </div>
+  <div class="grid-main">
+    <div class="charts">
+      <div id="c-price" class="chart tall"></div>
+      <div class="sublabel">成交量 / 均量 · OBV</div>
+      <div id="c-vol" class="chart short"></div>
+      <div class="sublabel">RSI(14)</div>
+      <div id="c-rsi" class="chart short"></div>
+      <div class="sublabel">MACD (12,26,9)</div>
+      <div id="c-macd" class="chart short"></div>
+      <div class="legend muted">黄线 SMA20 · 橙线 SMA50 · 紫线 SMA200 · 蓝色带 布林带 · 虚线 斐波那契 · 绿/红实线 支撑/阻力 · 箭头 综合评分策略进出场</div>
+    </div>
+    <aside class="side">
+      <div class="card" id="summaryCard"><h3>综合信号</h3><div id="summary">加载中…</div></div>
+      <div class="card"><h3>多周期共振</h3><div id="mtf"></div></div>
+      <div class="card"><h3>关键价位</h3><div id="levels"></div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== 相关性 ===================== -->
+<section id="tab-corr" class="page">
+  <div class="toolbar">
+    <label>资产类别 <select id="corrKind"><option value="all">全部</option><option value="stock">股票</option><option value="crypto">加密货币</option></select></label>
+    <label>周期 <select id="corrTf"><option>1d</option><option>1w</option><option>4h</option><option>1h</option></select></label>
+    <label><input type="checkbox" id="corrSyn" checked> 包含合成数据</label>
+  </div>
+  <div id="heatmap"></div>
+  <p class="muted" id="corrNote"></p>
+</section>
+
+<!-- ===================== 回测 ===================== -->
+<section id="tab-bt" class="page">
+  <div class="toolbar wrap">
+    <div><b>资产</b> <span id="btAssets" class="checks"></span></div>
+    <div><b>周期</b> <span id="btTfs" class="checks"></span></div>
+    <div><b>策略</b> <span id="btStrats" class="checks"></span></div>
+    <label>手续费 (bps/边) <input id="btFee" type="number" value="10" min="0" step="1" style="width:60px"></label>
+    <button id="btRun">运行回测</button>
+    <span id="btStatus" class="muted"></span>
+  </div>
+  <div class="table-wrap"><table id="btTable" class="data"></table></div>
+  <p class="muted">信号在K线收盘产生，下一根开盘成交；只做多；夏普/索提诺年化，无风险利率=0。历史回测不代表未来。</p>
+</section>
+
+<!-- ===================== 交易执行 ===================== -->
+<section id="tab-exec" class="page">
+  <div class="exec-top">
+    <div class="card">
+      <h3>执行模式</h3>
+      <div class="seg" id="modeSeg">
+        <button data-mode="manual">手动 (只看信号)</button>
+        <button data-mode="semi_auto">半自动 (逐单确认)</button>
+        <button data-mode="auto">全自动</button>
+      </div>
+      <p class="muted" id="modeHint"></p>
+      <div class="row">
+        <button id="runOnce">按当前信号运行一次</button>
+        <button id="killBtn" class="danger">Kill switch</button>
+        <button id="resetBreaker">复位回撤熔断</button>
+      </div>
+      <p class="muted" id="brokerInfo"></p>
+    </div>
+    <div class="card"><h3>账户（净值，已扣成本）</h3><div id="account"></div></div>
+    <div class="card"><h3>风控状态</h3><div id="risk"></div></div>
+  </div>
+  <div class="card"><h3>待确认订单（半自动）</h3><div id="pending" class="table-wrap"></div></div>
+  <div class="card"><h3>持仓与盈亏</h3><div id="positions" class="table-wrap"></div></div>
+  <div class="card">
+    <h3>手动记录交易（手动模式）</h3>
+    <div class="row">
+      <select id="mtAsset"></select>
+      <select id="mtSide"><option value="buy">买入</option><option value="sell">卖出</option></select>
+      <input id="mtQty" type="number" step="any" placeholder="数量">
+      <input id="mtPrice" type="number" step="any" placeholder="成交价">
+      <input id="mtNote" placeholder="备注">
+      <button id="mtSubmit">记录</button>
+    </div>
+  </div>
+  <div class="card"><h3>成交记录</h3><div id="fills" class="table-wrap"></div></div>
+  <div class="card"><h3>决策日志</h3><div id="log" class="log"></div></div>
+</section>
+
+<!-- ===================== 每日报告 ===================== -->
+<section id="tab-report" class="page">
+  <div id="reportBody" class="md muted">加载中…</div>
+</section>
+</main>
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

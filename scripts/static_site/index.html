@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人量化分析系统（静态快照）</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">📈 个人量化系统 <span class="muted">静态快照 · 只读 · 非投资建议</span></div>
+  <nav>
+    <button class="tab active" data-tab="chart">图表分析</button>
+    <button class="tab" data-tab="corr">相关性</button>
+    <button class="tab" data-tab="bt">回测</button>
+    <button class="tab" data-tab="about">说明</button>
+  </nav>
+</header>
+<div class="disclaimer">仅供分析与演示，不构成投资建议。这是定时生成的只读快照，不能在此下单。带「合成」标记的资产不是真实行情。</div>
+
+<main>
+<section id="tab-chart" class="page active">
+  <div class="toolbar">
+    <label>资产 <select id="asset"></select></label>
+    <label>周期 <span id="tfs" class="seg"></span></label>
+    <span id="assetBadge" class="badge"></span>
+    <span class="sep"></span>
+    <label><input type="checkbox" class="ov" value="ma" checked> 均线</label>
+    <label><input type="checkbox" class="ov" value="bb" checked> 布林带</label>
+    <label><input type="checkbox" class="ov" value="vwap"> VWAP</label>
+    <label><input type="checkbox" class="ov" value="fib" checked> 斐波那契</label>
+    <label><input type="checkbox" class="ov" value="sr" checked> 支撑/阻力</label>
+    <label><input type="checkbox" class="ov" value="mk" checked> 买卖点</label>
+    <span class="muted" id="snapInfo"></span>
+  </div>
+  <div class="grid-main">
+    <div class="charts">
+      <div id="c-price" class="chart tall"></div>
+      <div class="sublabel">成交量 / 均量 · OBV</div>
+      <div id="c-vol" class="chart short"></div>
+      <div class="sublabel">RSI(14)</div>
+      <div id="c-rsi" class="chart short"></div>
+      <div class="sublabel">MACD (12,26,9)</div>
+      <div id="c-macd" class="chart short"></div>
+      <div class="legend muted">黄线 SMA20 · 橙线 SMA50 · 紫线 SMA200 · 蓝色带 布林带 · 虚线 斐波那契 · 绿/红实线 支撑/阻力 · 箭头 综合评分策略进出场</div>
+    </div>
+    <aside class="side">
+      <div class="card" id="summaryCard"><h3>综合信号</h3><div id="summary">加载中…</div></div>
+      <div class="card"><h3>多周期共振</h3><div id="mtf"></div></div>
+      <div class="card"><h3>关键价位</h3><div id="levels"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section id="tab-corr" class="page">
+  <div class="toolbar">
+    <label>资产类别 <select id="corrKind"><option value="all">全部</option><option value="stock">股票</option><option value="crypto">加密货币</option></select></label>
+    <label>周期 <select id="corrTf"><option>1d</option><option>1w</option><option>4h</option><option>1h</option></select></label>
+    <label><input type="checkbox" id="corrSyn" checked> 包含合成数据</label>
+  </div>
+  <div id="heatmap"></div>
+  <p class="muted" id="corrNote"></p>
+</section>
+
+<section id="tab-bt" class="page">
+  <div class="toolbar wrap">
+    <div><b>资产</b> <span id="btAssets" class="checks"></span></div>
+    <div><b>周期</b> <span id="btTfs" class="checks"></span></div>
+    <div><b>策略</b> <span id="btStrats" class="checks"></span></div>
+    <span id="btStatus" class="muted">以下为导出时预计算的回测表，可按列筛选与排序。</span>
+  </div>
+  <div class="table-wrap"><table id="btTable" class="data"></table></div>
+  <p class="muted">信号在K线收盘产生，下一根开盘成交；只做多；夏普/索提诺年化，无风险利率=0。历史回测不代表未来。手续费按导出时 10 bps/边。</p>
+</section>
+
+<section id="tab-about" class="page">
+  <div class="card">
+    <h3>这是什么</h3>
+    <p>本页是个人量化分析系统的<strong>只读静态快照</strong>，用公开行情定时生成，用于在浏览器里查看图表和信号。它不是交易终端，也不是投资建议。</p>
+    <p id="aboutMeta" class="muted"></p>
+    <h3>想做本地模拟交易？</h3>
+    <p>请克隆仓库，在自己的电脑上运行（默认只用模拟资金，<code>live_trading: false</code>）：</p>
+    <pre>git clone https://github.com/SoctorJa/quant-trading.git
+cd quant-trading
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+./run_paper_loop.sh
+# 另开终端：
+venv/bin/python -m dashboard.app   # http://127.0.0.1:8000</pre>
+    <p>完整说明见仓库 <a href="https://github.com/SoctorJa/quant-trading">README</a>。</p>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

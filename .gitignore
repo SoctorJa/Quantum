@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+
+# Secrets and local runtime — never commit
+.env
+KILL_SWITCH
+state/*.sqlite*
+state/*.sqlite-journal
+logs/*.jsonl
+logs/*.log
+data/crypto/*.csv.tmp
+
+# Generated analysis artifacts (keep the folder via .gitkeep)
+output/*.csv
+output/*.json
+output/*.png
+!output/.gitkeep
+
+# Local report runs (a sample lives in docs/samples/)
+reports/*.md
+!reports/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated static snapshot (CI / export_static.py rebuilds this)
+site/*
+!site/.gitkeep

@@ -1,0 +1,34 @@
+# Fee schedules in basis points (1 bp = 0.01%). EDITABLE DEFAULTS.
+# Values are the base (lowest-volume, no discount-token) tiers as commonly published;
+# they were cross-checked against CCXT market metadata where available (see `checked`),
+# but exchanges change fees and VIP tiers differ — verify on the `source` page.
+binance:
+  # matches CCXT market metadata checked 2026-12-04 (0.1% / 0.1%)
+  spot: {maker_bps: 10, taker_bps: 10}
+  perp: {maker_bps: 2, taker_bps: 5}
+  source: https://www.binance.com/en/fee/schedule
+okx:
+  # published base tier is commonly 8/10; CCXT metadata (2026-12-04) says 10/15 -> using the higher (conservative)
+  spot: {maker_bps: 10, taker_bps: 15}
+  perp: {maker_bps: 2, taker_bps: 5}
+  source: https://www.okx.com/fees
+kraken:
+  # CCXT metadata (2026-12-04) says 16/26; Kraken's lowest published tier is higher -> using 25/40 (conservative)
+  spot: {maker_bps: 25, taker_bps: 40}
+  perp: {maker_bps: 2, taker_bps: 5}
+  source: https://www.kraken.com/features/fee-schedule
+coinbase:
+  spot: {maker_bps: 40, taker_bps: 60}
+  source: https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees
+bybit:
+  spot: {maker_bps: 10, taker_bps: 10}
+  perp: {maker_bps: 2, taker_bps: 5.5}
+  source: https://www.bybit.com/en/help-center/article/Trading-Fee-Structure
+us_stock:
+  # Commission-free US broker model. Sells also pay SEC Section 31 + FINRA TAF fees;
+  # those rates change every year, so set sell_regulatory_bps yourself (0 = ignored).
+  spot: {maker_bps: 0, taker_bps: 0, per_share: 0.0, min_per_order: 0.0, sell_regulatory_bps: 0.0}
+  source: your broker's fee page (e.g. https://alpaca.markets/support/what-are-the-fees-associated-with-trading-stocks)
+default:
+  spot: {maker_bps: 10, taker_bps: 10}
+  perp: {maker_bps: 2, taker_bps: 5}

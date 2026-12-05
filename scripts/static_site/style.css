@@ -1,0 +1,43 @@
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3240;--text:#d6dde6;--muted:#8b97a7;--up:#26a69a;--down:#ef5350;--acc:#4f8cff;--warn:#f0b429}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:600;font-size:16px}.muted{color:var(--muted);font-weight:400;font-size:12px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.active,.seg button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+button.small{padding:3px 8px;font-size:12px}button.danger{border-color:#7a2a2a}button.danger.on{background:var(--down);color:#fff}
+button.ok{background:#1f5f4f}button.no{background:#6b2a2a}
+select,input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.disclaimer{background:#2a2110;color:var(--warn);font-size:12px;padding:6px 16px;border-bottom:1px solid #3a2e14}
+main{padding:12px 16px}.page{display:none}.page.active{display:block}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.toolbar.wrap{align-items:flex-start}
+.seg{display:inline-flex;gap:2px}.seg button{border-radius:4px;padding:4px 10px}
+.sep{flex:0 0 1px;height:20px;background:var(--line)}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#21426b}.badge.syn{background:#5a3d0c;color:#ffd58a}
+.grid-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+@media(max-width:1000px){.grid-main{grid-template-columns:1fr}}
+.chart{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px}.chart.tall{height:440px}.chart.short{height:130px}
+.sublabel{font-size:11px;color:var(--muted);margin:6px 0 2px}.legend{margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.score{font-size:28px;font-weight:700}.pos{color:var(--up)}.neg{color:var(--down)}.neu{color:var(--muted)}
+.vote{display:grid;grid-template-columns:18px 88px 1fr;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}.kv div:nth-child(odd){color:var(--muted)}
+table.data{border-collapse:collapse;width:100%;font-size:12px}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+table.data th{position:sticky;top:0;background:var(--panel2);cursor:pointer;text-align:center}
+table.data td:first-child,table.data th:first-child{text-align:left}
+.table-wrap{overflow:auto;max-height:520px}
+.checks label{margin-right:8px;font-size:12px;white-space:nowrap}
+#heatmap table{border-collapse:collapse;font-size:12px}#heatmap td,#heatmap th{padding:6px 8px;text-align:center;border:1px solid var(--bg)}
+#heatmap th{color:var(--muted);font-weight:500}
+.exec-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:380px;overflow:auto;white-space:pre-wrap}
+.log .e{border-bottom:1px solid var(--line);padding:3px 0}.log .ev{color:var(--acc)}
+.md table{border-collapse:collapse;font-size:12px;margin:8px 0}.md th,.md td{border:1px solid var(--line);padding:4px 8px}
+.md h1{font-size:20px}.md h2{font-size:16px;margin-top:20px;color:var(--acc)}.md{color:var(--text);max-width:1200px}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--panel2);border:1px solid var(--acc);padding:8px 14px;border-radius:6px;display:none;max-width:420px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.card a{color:var(--acc)}

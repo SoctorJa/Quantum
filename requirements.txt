@@ -1,0 +1,9 @@
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+pyyaml>=6.0
+ccxt>=4.0          # public crypto market data (no API key) + optional exchange adapter
+fastapi>=0.110     # dashboard backend
+uvicorn>=0.27
+httpx>=0.27        # FastAPI TestClient
+pytest>=7.0
